@@ -1,6 +1,10 @@
 line-length = 100
 target-version = "py312"
+force-exclude = true
+extend-exclude = ["migrations"]
 
 [lint]
 select = ["E", "F", "I", "B"]
-exclude = ["migrations"]
+
+[lint.isort]
+known-first-party = ["apps", "config"]
