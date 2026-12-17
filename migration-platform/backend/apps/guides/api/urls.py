@@ -1,5 +1,10 @@
-from django.urls import path  # noqa: F401
+from django.urls import path
+
+from apps.guides.api import views
 
 app_name = "guides"
 
-urlpatterns: list = []
+urlpatterns = [
+    path("", views.GuideListView.as_view(), name="guide-list"),
+    path("<slug:slug>/", views.GuideDetailView.as_view(), name="guide-detail"),
+]

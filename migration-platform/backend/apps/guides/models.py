@@ -1,8 +1,10 @@
 import django
+from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 from django.db.models import Q
 
 from apps.common.models import PublishableModel, TimeStampedModel
+from apps.guides.search import guide_search_vector
 
 # در Django 5.1 پارامتر check به condition تغییر نام داد؛ این کد با هر دو نسخه کار می‌کند
 _CONDITION_KWARG = "condition" if django.VERSION >= (5, 1) else "check"
@@ -69,6 +71,8 @@ class Guide(PublishableModel):
         ordering = [models.F("published_at").desc(nulls_last=True), "-created_at"]
         indexes = [
             models.Index(fields=["status", "-published_at"], name="guide_status_pub_idx"),
+            # جستجوی متنی (تسک ۹): عبارت نرمال‌شده فارسی روی عنوان، خلاصه و متن
+            GinIndex(guide_search_vector(), name="guide_search_gin_idx"),
         ]
         constraints = [
             models.CheckConstraint(

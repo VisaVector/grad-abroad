@@ -1,0 +1,461 @@
+openapi: 3.0.3
+info:
+  title: Migration Guide API
+  version: 1.0.0
+  description: 'API عمومی راهنمای مهاجرت کاری و تحصیلی (MVP: فقط‌خواندنی).'
+paths:
+  /api/v1/catalog/categories/:
+    get:
+      operationId: catalog_categories_list
+      description: 'پایه مشترک: عمومی، فقط‌خواندنی و بدون صفحه‌بندی (لیست‌ها کوتاه‌اند).'
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reference'
+          description: ''
+  /api/v1/catalog/countries/:
+    get:
+      operationId: catalog_countries_list
+      description: 'پایه مشترک: عمومی، فقط‌خواندنی و بدون صفحه‌بندی (لیست‌ها کوتاه‌اند).'
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Country'
+          description: ''
+  /api/v1/catalog/education-levels/:
+    get:
+      operationId: catalog_education_levels_list
+      description: 'پایه مشترک: عمومی، فقط‌خواندنی و بدون صفحه‌بندی (لیست‌ها کوتاه‌اند).'
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reference'
+          description: ''
+  /api/v1/catalog/fields-of-study/:
+    get:
+      operationId: catalog_fields_of_study_list
+      description: 'پایه مشترک: عمومی، فقط‌خواندنی و بدون صفحه‌بندی (لیست‌ها کوتاه‌اند).'
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reference'
+          description: ''
+  /api/v1/catalog/migration-types/:
+    get:
+      operationId: catalog_migration_types_list
+      description: 'پایه مشترک: عمومی، فقط‌خواندنی و بدون صفحه‌بندی (لیست‌ها کوتاه‌اند).'
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reference'
+          description: ''
+  /api/v1/guides/:
+    get:
+      operationId: guides_list
+      description: 'فیلتر با slug دسته‌ها، جستجوی متنی با `q` (تطبیق پیشوندی، نرمال‌سازی
+        فارسی) و مرتب‌سازی با `ordering`. اگر `ordering` نباشد: با `q` بر اساس ارتباط
+        و بدون آن تازه‌ترین انتشار اول.'
+      summary: لیست راهنماهای منتشرشده
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: content_type
+        schema:
+          type: string
+          title: نوع محتوا
+          enum:
+          - experience
+          - official
+        description: |-
+          * `official` - اطلاعات رسمی
+          * `experience` - تجربه شخصی
+      - in: query
+        name: country
+        schema:
+          type: string
+      - in: query
+        name: education_level
+        schema:
+          type: string
+      - in: query
+        name: field_of_study
+        schema:
+          type: string
+      - in: query
+        name: migration_type
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: کدام فیلد باید هنگام مرتب‌سازی نتایج استفاده شود.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: یک شماره صفحه‌ در مجموعه نتایج صفحه‌بندی شده.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: تعداد نتایج برای نمایش در هر صفحه.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: جستجوی متنی
+      tags:
+      - guides
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedGuideListList'
+          description: ''
+  /api/v1/guides/{slug}/:
+    get:
+      operationId: guides_retrieve
+      summary: جزئیات یک راهنما
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - guides
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuideDetail'
+          description: ''
+components:
+  schemas:
+    ContentTypeEnum:
+      enum:
+      - official
+      - experience
+      type: string
+      description: |-
+        * `official` - اطلاعات رسمی
+        * `experience` - تجربه شخصی
+    Country:
+      type: object
+      description: نمایش سبک داده‌های مرجع. guides هم برای فیلدهای تو در تو از این
+        استفاده می‌کند.
+      properties:
+        slug:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        name_en:
+          type: string
+          readOnly: true
+        iso_code:
+          type: string
+          readOnly: true
+      required:
+      - iso_code
+      - name
+      - name_en
+      - slug
+    GuideDetail:
+      type: object
+      description: 'جزئیات: همه فیلدهای لیست به‌علاوه متن، رشته‌ها، مقاطع، مراحل و
+        منابع.'
+      properties:
+        slug:
+          type: string
+          readOnly: true
+          title: شناسه URL
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          readOnly: true
+          title: عنوان
+        summary:
+          type: string
+          readOnly: true
+          title: خلاصه
+        country:
+          allOf:
+          - $ref: '#/components/schemas/Reference'
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Reference'
+          readOnly: true
+        migration_type:
+          allOf:
+          - $ref: '#/components/schemas/Reference'
+          readOnly: true
+        content_type:
+          allOf:
+          - $ref: '#/components/schemas/ContentTypeEnum'
+          readOnly: true
+          title: نوع محتوا
+        last_verified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: آخرین بررسی اطلاعات
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        body:
+          type: string
+          readOnly: true
+          title: متن
+        fields_of_study:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reference'
+          readOnly: true
+        education_levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reference'
+          readOnly: true
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuideStep'
+          readOnly: true
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/Source'
+          readOnly: true
+      required:
+      - body
+      - category
+      - content_type
+      - country
+      - education_levels
+      - fields_of_study
+      - last_verified_at
+      - migration_type
+      - published_at
+      - slug
+      - sources
+      - steps
+      - summary
+      - title
+    GuideList:
+      type: object
+      description: 'کارت لیست: سبک و بدون متن اصلی، مراحل و منابع.'
+      properties:
+        slug:
+          type: string
+          readOnly: true
+          title: شناسه URL
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          readOnly: true
+          title: عنوان
+        summary:
+          type: string
+          readOnly: true
+          title: خلاصه
+        country:
+          allOf:
+          - $ref: '#/components/schemas/Reference'
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Reference'
+          readOnly: true
+        migration_type:
+          allOf:
+          - $ref: '#/components/schemas/Reference'
+          readOnly: true
+        content_type:
+          allOf:
+          - $ref: '#/components/schemas/ContentTypeEnum'
+          readOnly: true
+          title: نوع محتوا
+        last_verified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: آخرین بررسی اطلاعات
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - category
+      - content_type
+      - country
+      - last_verified_at
+      - migration_type
+      - published_at
+      - slug
+      - summary
+      - title
+    GuideStep:
+      type: object
+      properties:
+        order:
+          type: integer
+          readOnly: true
+          title: ترتیب
+        title:
+          type: string
+          readOnly: true
+          title: عنوان
+        description:
+          type: string
+          readOnly: true
+          title: توضیح
+      required:
+      - description
+      - order
+      - title
+    PaginatedGuideListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuideList'
+    Reference:
+      type: object
+      description: نمایش سبک داده‌های مرجع. guides هم برای فیلدهای تو در تو از این
+        استفاده می‌کند.
+      properties:
+        slug:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+      required:
+      - name
+      - slug
+    Source:
+      type: object
+      properties:
+        title:
+          type: string
+          readOnly: true
+          title: عنوان
+        url:
+          type: string
+          format: uri
+          readOnly: true
+          title: آدرس
+        publisher:
+          type: string
+          readOnly: true
+          title: ناشر
+        accessed_at:
+          type: string
+          format: date
+          readOnly: true
+          title: تاریخ دسترسی
+      required:
+      - accessed_at
+      - publisher
+      - title
+      - url
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

@@ -104,10 +104,12 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Migration Platform API",
-    "DESCRIPTION": "راهنمای مهاجرت کاری و تحصیلی",
+    "TITLE": "Migration Guide API",
+    "DESCRIPTION": "API عمومی راهنمای مهاجرت کاری و تحصیلی (MVP: فقط‌خواندنی).",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "SCHEMA_PATH_PREFIX": r"/api/v1",
+    "COMPONENT_SPLIT_REQUEST": True,
 }
 
 # --- CORS (فرانت Next.js) ---
