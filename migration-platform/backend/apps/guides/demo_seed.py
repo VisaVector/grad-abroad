@@ -3,6 +3,7 @@
 هشدار: محتوا عمداً کلی است و برچسب «نمونه» دارد. این کد هرگز نباید در
 production اجرا شود؛ اطلاعات واقعی باید از ادمین و با منبع رسمی وارد شوند (NF8).
 """
+import datetime
 
 from dataclasses import dataclass
 

@@ -1,0 +1,109 @@
+name: migration-platform
+
+x-backend: &backend
+  image: migration-platform-backend:${IMAGE_TAG:-latest}
+  build:
+    context: ../backend
+  env_file: .env.prod
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command: >
+      postgres
+      -c shared_buffers=1GB
+      -c effective_cache_size=3GB
+      -c work_mem=16MB
+      -c max_connections=60
+    shm_size: 256m
+    mem_limit: 2g
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    <<: *backend
+    expose:
+      - "8000"
+    mem_limit: 1536m
+    volumes:
+      - static_data:/app/staticfiles
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # ارسال مجدد ایمیل‌های ناموفق + پاک‌سازی روزانه‌ی توکن‌های منقضی
+  worker:
+    <<: *backend
+    init: true
+    mem_limit: 512m
+    command:
+      - sh
+      - -c
+      - |
+        i=0
+        while true; do
+          python manage.py send_pending_emails
+          i=$$((i + 1))
+          if [ $$((i % 1440)) -eq 0 ]; then python manage.py flushexpiredtokens; fi
+          sleep 60
+        done
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    mem_limit: 256m
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - static_data:/var/www/static:ro
+      - certbot_www:/var/www/certbot:ro
+      - certbot_conf:/etc/letsencrypt:ro
+    # هر ۶ ساعت reload تا گواهی تمدیدشده برداشته شود
+    command: >
+      /bin/sh -c "while :; do sleep 6h & wait $${!}; nginx -s reload; done &
+      exec nginx -g 'daemon off;'"
+
+  certbot:
+    image: certbot/certbot
+    restart: unless-stopped
+    volumes:
+      - certbot_conf:/etc/letsencrypt
+      - certbot_www:/var/www/certbot
+    entrypoint: >
+      /bin/sh -c "trap exit TERM; while :; do
+      certbot renew --webroot -w /var/www/certbot --quiet;
+      sleep 12h & wait $${!}; done"
+
+volumes:
+  pgdata:
+  static_data:
+  certbot_conf:
+  certbot_www:

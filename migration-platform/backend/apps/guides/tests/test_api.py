@@ -1,4 +1,4 @@
-from datetime import timedelta
+import datetime
 
 import pytest
 from django.db import connection
@@ -216,7 +216,7 @@ def test_search_results_are_ranked_unless_ordering_is_given(client, make_publish
         slug="high",
         title="ویزا",
         body="ویزا ویزا ویزا ویزا",
-        published_at=now - timedelta(days=5),
+        published_at=now - datetime.timedelta(days=5),
     )
     make_published_guide(slug="low", body="ویزا", published_at=now)
     url = reverse("guides:guide-list")

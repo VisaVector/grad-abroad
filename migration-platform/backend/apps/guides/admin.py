@@ -62,6 +62,11 @@ class SourceInline(admin.TabularInline):
     fields = ("title", "url", "publisher", "accessed_at")
     verbose_name_plural = "منابع (برای انتشار حداقل یک منبع لازم است)"
 
+    formfield_overrides = {
+        models.URLField: {
+            "assume_scheme": "https",
+        },
+    }
 
 # ------------------------------------------------------------------- فیلتر
 class FreshnessFilter(admin.SimpleListFilter):
